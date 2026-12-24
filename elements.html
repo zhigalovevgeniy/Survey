@@ -335,11 +335,18 @@ const surveysData=[
 ["Лучший десерт ноября",1,"Соколова Анна",167,108,26]
 ]
 let mode=0,reverse=false
+const personalCount=surveysData.length
+const companyGroups=[[[4,"Планировка нового офиса"],[21,"Тестирование мобильной версии"],[12,"Пилот гибридного графика"],[17,"Выбор площадки для форума"],[8,"Оборудование фитнес-зала"],[15,"Запуск офисной библиотеки"],[9,"Новая линия поддержки"],[11,"Велопарковка у офиса"],[14,"Сервис деловых поездок"],[0,"Обучение проектных команд"],[10,"Меню корпоративной столовой"],[13,"Программа творческих встреч"],[18,"Офис для сотрудников с питомцами"],[2,"Расширение программы ДМС"],[19,"Экологичные закупки"],[6,"Маршрут летнего выезда"],[22,"Абонементы в бассейн"],[16,"Отели для командировок"],[20,"Подготовка новогоднего вечера"],[7,"Пилот экспресс-доставки"]],[[9,"Скорость ответа поддержки"],[21,"Как вы оформляете заказ?"],[7,"Удобное время доставки"],[16,"Что важно при выборе отеля?"],[3,"Впечатления от визита в ресторан"],[5,"Любимые кофейные напитки"],[14,"Оценка поездки на такси"],[11,"Опыт аренды велосипеда"],[8,"Как часто вы посещаете зал?"]],[[1,"Новые роллы в меню Presto"],[10,"Выберите обед в Presto"]],[[23,"Выбор десерта для акции"],[5,"Название сезонного кофе"],[17,"Темы для следующего форума"],[0,"Как вы узнали о вебинаре?"],[21,"Какие уведомления вы читаете?"],[19,"Дизайн фирменной экосумки"],[20,"Новогодние предложения"],[13,"Идеи для мастер-классов"],[1,"Акции на доставку суши"],[11,"Летний абонемент на велопрокат"],[15,"Темы книжной рассылки"],[6,"Фотографии для путеводителя"],[18,"Рекламная кампания для владельцев собак"],[22,"Скидки на семейное плавание"],[3,"Афиша ресторанной недели"]],[[4,"Открытие филиала в Казани"],[12,"График работы филиала в Самаре"]]]
+companyGroups.forEach((group,g)=>group.forEach(([pic,title],j)=>{
+ const n=surveysData.length,status=[1,2,2,0,1][n%5],views=45+n*13%230
+ surveysData.push([title,status,surveysData[pic][2],status?views:0,status?Math.floor(views*(.3+n%6/10)):0,1+n*7%29,pic,g+3])
+}))
 function makeCard(i){
- const average='E5E5E8 7B675A B1CAD6 7A7C79 787058 7B654F 6E5E56 816948 6A706E 7F7572 836D4C 887D7A 7B6E57 7C695E 84806B 7E6350 8F7E78 384A74 8C7D6E 6B7250 6A3D28 8C7B6E 5192AA A07650'.split(' ')[i]
+ const pic=surveysData[i][6]??i
+ const average='E5E5E8 7B675A B1CAD6 7A7C79 787058 7B654F 6E5E56 816948 6A706E 7F7572 836D4C 887D7A 7B6E57 7C695E 84806B 7E6350 8F7E78 384A74 8C7D6E 6B7250 6A3D28 8C7B6E 5192AA A07650'.split(' ')[pic]
  const [name,status,author,views,replies,date]=surveysData[i],label=['Черновик','Запущен','Завершён'][status]
- const pos=i>=8?[i%4,Math.floor((i-8)/4)].map(n=>(1+32.66667*n)+"%").join(" "):['1% 1%','99% 1%','1% 99%','99% 99%'][i-4]
- return '<div class="survey"><div class="cover '+(i>=8?'extraPhoto':i>=4?'new':'')+'" style="--wash:#'+average+'cc;--pic:var(--photo'+Math.min(i,4)+');--pos:'+pos+'">'+starControl(i)+'<span class="state" title="'+label+'" role="img" aria-label="'+label+'" style="--sx:-'+[790.5,515,239.5][status]+'px"></span><button class="cardMore" data-index="'+i+'" aria-label="Действия · '+esc(name)+'" aria-expanded="false"></button></div><h3>'+name+'</h3><div class="by">'+author+'</div><div class="meta">'+(status?'<i></i>'+views+'<i></i>'+replies:'')+'<time>'+date+' ноя</time></div></div>'
+ const pos=pic>=8?[pic%4,Math.floor((pic-8)/4)].map(n=>(1+32.66667*n)+"%").join(" "):['1% 1%','99% 1%','1% 99%','99% 99%'][pic-4]
+ return '<div class="survey"><div class="cover '+(pic>=8?'extraPhoto':pic>=4?'new':'')+'" style="--wash:#'+average+'cc;--pic:var(--photo'+Math.min(pic,4)+');--pos:'+pos+'">'+starControl(i)+'<span class="state" title="'+label+'" role="img" aria-label="'+label+'" style="--sx:-'+[790.5,515,239.5][status]+'px"></span><button class="cardMore" data-index="'+i+'" aria-label="Действия · '+esc(name)+'" aria-expanded="false"></button></div><h3>'+name+'</h3><div class="by">'+author+'</div><div class="meta">'+(status?'<i></i>'+views+'<i></i>'+replies:'')+'<time>'+date+' ноя</time></div></div>'
 }
 function updateStatuses(){
  Array.from(statusBar.children).forEach((b,i)=>{
@@ -429,7 +436,12 @@ const listHeading=sortHeading()
 const favorites=new Set([0,1,2,3,4,5,6,7])
 const favLink=tree.children[0],mineLink=tree.children[1]
 const sources={8:[14,12,21],9:[0,17],10:[18,6],12:[1,5,7,10,16]}
-function inFolder(i){return folder===0?favorites.has(i):sources[folder]?sources[folder].includes(i):true}
+function inFolder(i){
+ if(folder===0)return favorites.has(i)
+ if(folder===1)return i<personalCount
+ if(folder===2)return i>=personalCount
+ return sources[folder]?.includes(i)??(surveysData[i][7]===folder)
+}
 function starControl(i){
  if(folder>=8)return ''
 
@@ -450,15 +462,29 @@ function folderUI(){
  mineLink.innerHTML=folder===0?'Мои опросы<span class="favCount">24</span>':''
  Array.from(tree.children).slice(0,8).forEach((item,i)=>{
   item.classList.add('folderLabel')
+  if(i>=2){item.classList.remove('closed');item.setAttribute('aria-label',dirs[0][i]);item.removeAttribute('aria-expanded')}
+
   item.setAttribute('aria-current',i===folder?'true':'false')
-  const count=[favorites.size,surveysData.length,200,34,56,2,17,2][i]
+  const count=[favorites.size,personalCount,surveysData.length-personalCount,...companyGroups.map(group=>group.length)][i]
   item.innerHTML='<span class="folderText">'+esc(dirs[0][i])+'</span>'+(count?'<span class="favCount">'+count+'</span>':'')
  })
+ const parent=tree.children[2]
+ parent.insertAdjacentHTML('afterbegin','<span class="branchToggle" role="button" tabindex="0"></span>')
+ const arrow=parent.firstElementChild
+ function expandCompany(open){
+  tree.classList.toggle('foldCompany',!open)
+  arrow.setAttribute('aria-expanded',String(open))
+  arrow.setAttribute('aria-label',open?'Свернуть раздел':'Развернуть раздел')
+  for(let id=3;id<=7;id++)tree.children[id].hidden=!open
+ }
+ expandCompany(!tree.classList.contains('foldCompany'))
+ arrow.onclick=e=>{e.stopPropagation();expandCompany(tree.classList.contains('foldCompany'))}
+ arrow.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();arrow.click()}}
  heading.className=folder===1?'home':''
  heading.textContent=folder===12?'Удалённые':folder===11?'Мои шаблоны':dirs[0][folder]
  tree.querySelectorAll('[data-source]').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.source===folder)))
 }
-;[favLink,mineLink].forEach((b,i)=>{
+;Array.from(tree.children).slice(0,8).forEach((b,i)=>{
  b.disabled=false;b.onclick=()=>{if(folder===i)return;folder=i;filter=0;paintCards();list.scrollTop=0}
 })
 function surveyLine(i){
@@ -759,4 +785,12 @@ if(more&&!document.body.classList.contains('catalog')){
 #list.templates .surveyLine{grid-template-columns:48px minmax(0,1fr) minmax(120px,22%) 110px}
 @container(max-width:650px){#list.templates .surveyLine{grid-template-columns:48px minmax(0,1fr) 118px 58px}}
 @container(max-width:560px){#list.templates .surveyLine:not(.columnNames){grid-template-columns:48px minmax(0,1fr) 58px}#list.templates .surveyLine time{grid-row:2;grid-column:3}#list.templates .lineName{grid-column:2/4}#list.templates .lineBy{grid-row:2;grid-column:2}}
-</style><style>#list.templates .surveyLine{padding-right:38px}.templates .surveyLine .cardMore{position:absolute;right:6px;top:18px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#656c87;cursor:pointer}.templates .surveyLine .cardMore:hover{background:white}</style>
+</style><style>#list.templates .surveyLine{padding-right:38px}.templates .surveyLine .cardMore{position:absolute;right:6px;top:18px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#656c87;cursor:pointer}.templates .surveyLine .cardMore:hover{background:white}</style><style>
+#tree button.folderLabel:nth-child(n+3) .folderText:before{display:none}
+#tree button.folderLabel:nth-child(n+3){cursor:pointer}
+#tree button.folderLabel:nth-child(n+4){padding-right:44px}
+#tree .branchToggle{position:absolute;left:9px;top:0;width:28px;height:33px;display:grid;place-items:center;cursor:pointer}
+.branchToggle:before{content:"";width:6px;height:6px;border:solid #8991a9;border-width:0 1.7px 1.7px 0;transform:translateY(-1px) rotate(45deg);transition:transform .18s ease}
+.branchToggle[aria-expanded=false]:before{transform:rotate(-45deg)}
+#tree button.folderLabel[hidden]{display:none!important}
+</style>
