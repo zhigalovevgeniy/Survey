@@ -437,7 +437,6 @@ const favorites=new Set([0,1,2,3,4,5,6,7])
 const favLink=tree.children[0],mineLink=tree.children[1]
 const sources={8:[14,12,21],9:[0,17],10:[18,6],12:[1,5,7,10,16]}
 function inFolder(i){
- if(folder<0)return false
  if(folder===0)return favorites.has(i)
  if(folder===1)return i<personalCount
  if(folder===2)return i>=personalCount
@@ -454,7 +453,6 @@ function toggleFavorite(i){
  paintCards()
 }
 function folderUI(){
- tree.querySelectorAll('.userDir').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.dir===folder)))
  document.querySelectorAll('#tools .create').forEach(b=>b.style.visibility=folder>=8&&folder!==11?'hidden':'')
  statusBar.children[1].style.display=folder>=8?'none':''
 
@@ -823,80 +821,44 @@ if(more&&!document.body.classList.contains('catalog')){
 
 #folderEditor label{margin:0;height:32px;display:flex;align-items:center;padding-left:10px;color:#8991a9}
 #folderEditor label span{width:92px}
-#folderEditor select{width:150px;appearance:none;background:transparent;color:#17325d;font:15px Arial;padding:5px 9px;cursor:pointer}
-#folderEditor select:hover{text-decoration:underline;color:#0055a5}
-#folderEditor svg{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round}
-#tree button.userDir{background:none;color:black;font:15px Arial;padding:0 12px 0 36px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
-#tree button.userDir:is(:hover,[aria-current=true]){background:#ebf4ff;border-radius:6px}
-#tree button.userDir[aria-current=true]{font-weight:bold}
+#folderEditor .choice{width:150px;appearance:none;background:transparent;color:#17325d;font:15px Arial;padding:5px 9px;cursor:default}
+#folderEditor .choice:hover{text-decoration:underline;color:#0055a5}
+#folderEditor i{font:16px/1 cbuc-icons}#folderEditor label i{font-size:18px;color:#656c87}#folderEditor button:disabled:not([type=reset]),#folderEditor input:disabled,#folderEditor textarea:disabled{opacity:1;cursor:default}#folderEditor{user-select:none}
 </style>
-<dialog id="folderEditor" aria-label="Создать папку"><form>
+<dialog id="folderEditor" aria-label="Создать папку"><div>
 <div class="bar">
-<button type="button" data-upload="logo"><svg width="16" height="16"><path d="M10 14H1V1h13v8M1 11l4-4 4 4 2-2M13 10v6m-3-3h6"/><circle cx="10" cy="5" r="1.5"/></svg>Логотип</button>
-<button type="button" data-upload="cover"><svg width="16" height="16"><rect x="2" y="1" width="12" height="5" rx="2"/><path d="M14 4h1v4H8v7H6v-5h2"/></svg>Шапка</button>
-<button type="reset" class="round" style="margin-left:auto" title="Сбросить" disabled>↺</button>
-<button class="round save" title="Сохранить"><svg width="16" height="16"><path d="M2 9l4 4 8-10" stroke-width="2"/></svg></button>
-<button type="button" class="round" title="Закрыть"><svg width="16" height="16"><path d="M2 2l12 12M2 14L14 2"/></svg></button>
+<button disabled type="button" data-upload="logo"><i aria-hidden="true">&#xebd2;</i>Логотип</button>
+<button disabled type="button" data-upload="cover"><i aria-hidden="true">&#xebbb;</i>Шапка</button>
+<button disabled type="reset" class="round" style="margin-left:auto" title="Сбросить"><i aria-hidden="true">&#xe629;</i></button>
+<button disabled class="round save" title="Сохранить"><i aria-hidden="true">&#xe616;</i></button>
+<button disabled type="button" class="round" title="Закрыть"><i aria-hidden="true">&#xea27;</i></button>
 </div>
-<input type="file" hidden accept="image/*" name="logo"><input type="file" hidden accept="image/*" name="cover">
-<div class="fields"><input name="caption" placeholder="Название" autofocus required pattern=".*\S.*" maxlength="70" autocomplete="off"><div class="desc"><textarea name="description" placeholder="Описание"></textarea><div class="formats">
-<button type="button" title="Маркированный список"><svg width="16" height="16"><path d="M6 5h9M6 12h9"/><circle cx="2" cy="5" r="1"/><circle cx="2" cy="12" r="1"/></svg></button>
-<button type="button" title="Нумерованный список"><svg width="16" height="16"><path d="M6 5h9M6 12h9M1 2h1v5M1 10q3-2 2 1l-2 3h3"/></svg></button>
-<button type="button" title="Таблица"><svg width="16" height="16"><path d="M1 1h14v14H1zM8 1v14M1 6h14M1 10h14"/></svg></button>
-<button type="button" title="Колонки"><svg width="16" height="16"><path d="M1 1h14v14H1zM8 1v14"/></svg></button>
-<button type="button" title="Добавить">＋</button></div></div></div>
-<label><span>Вид</span><svg width="18" height="18" color="#656c87"><rect x=".5" y=".5" width="17" height="17" rx="1"/><path d="M1 6h16M1 12h16M9 1v16"/></svg><select name="layout"><option value="1">Таблица</option><option value="0">Плитки</option></select></label>
-<label><span>Сортировка</span><svg width="18" height="18" color="#656c87"><rect x="1.5" y="3.5" width="15" height="14" rx="2"/><path d="M5 1v4m8-4v4M2 8h14M6 11h2m2 0h2m-6 3h2"/></svg><select name="sorting"><option value="2">По дате</option><option value="1">По названию</option><option value="0">По порядку</option></select></label>
-</form></dialog>
+<div class="fields"><input disabled placeholder="Название"><div class="desc"><textarea disabled placeholder="Описание"></textarea><div class="formats">
+<button disabled type="button" title="Маркированный список"><i aria-hidden="true">&#xe6c7;</i></button>
+<button disabled type="button" title="Нумерованный список"><i aria-hidden="true">&#xe6c8;</i></button>
+<button disabled type="button" title="Таблица"><i aria-hidden="true">&#xe6cc;</i></button>
+<button disabled type="button" title="Колонки"><i aria-hidden="true">&#xeaee;</i></button>
+<button disabled type="button" title="Добавить"><i aria-hidden="true">&#xe677;</i></button></div></div></div>
+<label><span>Вид</span><i aria-hidden="true">&#xe6cc;</i><span class="choice" title="Таблица">Таблица</span></label>
+<label><span>Сортировка</span><i aria-hidden="true">&#xe6c4;</i><span class="choice" title="По дате">По дате</span></label>
+</div></dialog>
 <script>
 (()=>{
  const trigger=document.querySelector('#tools .create:nth-child(2)')
  if(!trigger)return
- const popup=document.getElementById('folderEditor'), form=popup.querySelector('form'), fields=form.elements, reset=form.querySelector('[type=reset]'), box=form.querySelector('.fields')
+ const popup=document.getElementById('folderEditor')
  trigger.disabled=false
  trigger.onclick=()=>{
   const r=trigger.getBoundingClientRect()
-  form.reset();hints()
   popup.style.left=Math.max(6,Math.min(r.left,innerWidth-508))+'px'
   popup.style.top=Math.max(4,Math.min(r.bottom+5,innerHeight-302))+'px'
   popup.showModal()
  }
- popup.querySelector('[title="Закрыть"]').onclick=()=>popup.close()
- popup.onclick=e=>{if(e.target===popup&&!popup.matches(':hover'))popup.close()}
+ popup.onclick=e=>{
+  if(e.target!==popup)return
+  const r=popup.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)popup.close()
+ }
  popup.onkeydown=e=>e.stopPropagation()
-
- const desc=fields.description
- form.querySelectorAll('.formats button').forEach((btn,i)=>btn.onclick=()=>{
-   desc.value=['• ','1. ','|   |   |\n|   |   |','    |    ','+ '][i]
-   reset.disabled=false
-   desc.focus()
- })
- const hints=()=>form.querySelectorAll('select').forEach(el=>el.title=el.selectedOptions[0].text)
- form.oninput=()=>{reset.disabled=false;hints()}
-
- form.onreset=()=>{queueMicrotask(hints);reset.disabled=true;box.style.backgroundImage='';fields.caption.style.cssText=''}
- for(const b of form.querySelectorAll('[data-upload]')){
-  const file=fields[b.dataset.upload]
-  b.onclick=()=>file.click()
-  file.onchange=()=>{
-   if(!file.files.length)return
-   const img='url('+URL.createObjectURL(file.files[0])+')'
-   if(file===fields.cover)box.style.backgroundImage=img
-   else fields.caption.style.cssText='padding-left:70px;background-image:'+img+';background-size:48px 48px;background-position:10px center;background-repeat:no-repeat'
-  }
- }
- form.onsubmit=e=>{
-  e.preventDefault()
-  const b=document.createElement('button'),id=-1-tree.querySelectorAll('.userDir').length
-  dirs[0][id]=b.textContent=fields.caption.value.trim()
-  b.className='userDir'
-  b.title=fields.description.value.trim()||b.textContent
-  b.dataset.dir=id
-  const layout=+fields.layout.value,sorting=+fields.sorting.value
-  b.onclick=()=>{folder=id;filter=0;mode=layout;order=sorting;reverse=false;paintCards();list.scrollTop=0}
-  tree.querySelector('.source').before(b)
-  popup.close()
-  b.click()
- }
 })()
 </script>
