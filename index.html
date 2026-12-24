@@ -425,7 +425,8 @@ function sortHeading(){
 const listHeading=sortHeading()
 const favorites=new Set([0,1,2,3,4,5,6,7])
 const favLink=tree.children[0],mineLink=tree.children[1]
-function inFolder(i){return folder!==0||favorites.has(i)}
+const sources={8:[2,12,21],9:[0,17],10:[18,20],12:[1,5,11,15,22]}
+function inFolder(i){return folder===0?favorites.has(i):sources[folder]?sources[folder].includes(i):true}
 function starControl(i){
  const on=favorites.has(i)
  return '<button class="favStar" aria-label="'+(on?'Убрать из избранного':'Добавить в избранное')+' · '+surveysData[i][0]+'" aria-pressed="'+on+'" onclick="toggleFavorite('+i+')"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2L14.7 9H22L16.1 13.7L18.3 21L12 16.7L5.7 21L7.9 13.7L2 9H9.3Z" fill="'+(on?'currentColor':'none')+'" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"/></svg></button>'
@@ -446,8 +447,8 @@ function folderUI(){
   item.innerHTML='<span class="folderText">'+esc(dirs[0][i])+'</span>'+(count?'<span class="favCount">'+count+'</span>':'')
  })
  heading.className=folder===1?'home':''
- heading.textContent=folder===11?'Мои шаблоны':dirs[0][folder]
- tree.querySelector('.templatesLink')?.setAttribute('aria-current',String(folder===11))
+ heading.textContent=folder===12?'Удалённые':folder===11?'Мои шаблоны':dirs[0][folder]
+ tree.querySelectorAll('[data-source]').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.source===folder)))
 }
 ;[favLink,mineLink].forEach((b,i)=>{
  b.disabled=false;b.onclick=()=>{if(folder===i)return;folder=i;filter=0;paintCards();list.scrollTop=0}
@@ -712,7 +713,7 @@ window.addEventListener('resize',()=>{if(menu.matches(':popover-open'))position(
 </script>
 
 <style>
-#tree button.extra.source{background:none;color:#8991a9;font:15px Arial;padding-left:36px;filter:none}
+#tree button.extra.source{background:none;cursor:pointer;color:#8991a9;font:15px Arial;padding-left:36px;filter:none}
 #tree button.extra.source:hover{background:#ebf4ff;border-radius:6px}
 #tree button.extra.source:after{content:none}
 #tree .source i{position:absolute;left:16px;top:8px;font:16px cbuc-icons;color:#656c87}
@@ -721,15 +722,28 @@ window.addEventListener('resize',()=>{if(menu.matches(':popover-open'))position(
 {
 const more=document.querySelector('main #tree button[title="Ещё"]')
 if(more&&!document.body.classList.contains('catalog')){
+ const titles=['На Диске','Вебинары','Новости','Мои шаблоны','Удалённые']
+ function setupSource(button,id){
+  const name=titles[id-8]
+  const icons=['&#xea39;','<svg width="16" height="16"><path d="M3 3.5h6q2 0 2 2v5q0 2-2 2H3q-2 0-2-2v-5q0-2 2-2M11 7l4-3v8l-4-3" fill="none" stroke="currentColor"/></svg>','<svg width="16" height="16"><path stroke="currentColor" d="M1 3.5h5M1 6.5h5M1 10.5h14M1 13.5h14"/><path fill="currentColor" d="M8 2h7v6H8z"/></svg>','&#xea39;','&#xe92a;']
+  button.disabled=false
+  button.className='extra source'
+  button.dataset.source=id
+  button.setAttribute('aria-label',name)
+  button.innerHTML='<i aria-hidden="true">'+icons[id-8]+'</i>'+name+'<span class="favCount">'+(id===11?templateData.length:sources[id].length)+'</span>'
+  button.onclick=()=>{folder=id;filter=0;if(id===11&&order>3){order=0;reverse=false}paintCards();list.scrollTop=0}
+ }
+ for(let id=8;id<=10;id++)setupSource(tree.children[id],id)
  more.disabled=false
  more.onclick=()=>{
-  more.outerHTML='<button class="extra source templatesLink" onclick="folder=11;filter=0;if(order>3){order=0;reverse=false}paintCards();list.scrollTop=0"><i aria-hidden="true">&#xea39;</i>Мои шаблоны</button><button disabled class="extra source"><i aria-hidden="true">&#xe92a;</i>Удалённые</button>'
+  for(const id of [11,12]){const b=document.createElement('button');setupSource(b,id);more.before(b)}
+  more.remove()
  }
 }
 }
 </script><style>
-#tree button.templatesLink[aria-current=true]{background:#ebf4ff;color:black;font-weight:700;border-radius:6px}
-#tree .templatesLink[aria-current=true]:before{content:"";position:absolute;left:0;top:8px;height:16px;width:3px;background:#c40;border-radius:3px}
+#tree button.extra.source[aria-current=true]{background:#ebf4ff;color:#8991a9;font-weight:700;border-radius:6px}
+#tree .source[aria-current=true]:before{content:"";position:absolute;left:0;top:8px;height:16px;width:3px;background:#c40;border-radius:3px}
 .templateMeta{display:flex;align-items:center;justify-content:space-between;white-space:nowrap;color:#8991a9;font:12px Arial;margin:8px 9px 10px;gap:4px}
 .templateMeta time{color:#b5bac9}
 #list.templates .surveyLine{grid-template-columns:48px minmax(0,1fr) minmax(120px,22%) 110px}
