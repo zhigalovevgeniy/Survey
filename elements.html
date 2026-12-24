@@ -355,11 +355,11 @@ function updateStatuses(){
  })
 }
 const templateData=[
- ['Оценка работы поддержки',9,'Белова Ирина',18],
+ ['Оценка работы поддержки',9,'Жигалов Евгений',18],
  ['Анкета участника конференции',17,'Жигалов Евгений',12],
- ['Условия удалённой работы',12,'Власова Ольга',21],
- ['Оценка качества доставки',7,'Петров Антон',5],
- ['Отзывы гостей отеля',16,'Лебедева Мария',9]
+ ['Условия удалённой работы',12,'Жигалов Евгений',21],
+ ['Оценка качества доставки',7,'Жигалов Евгений',5],
+ ['Отзывы гостей отеля',16,'Жигалов Евгений',9]
 ]
 function renderTemplates(){
  const rows=templateData.slice()
@@ -373,10 +373,13 @@ function renderTemplates(){
   const tile=document.createElement('template')
   tile.innerHTML=makeCard(pic)
   const cover=tile.content.querySelector('.cover')
-  cover.replaceChildren()
+  const more=cover.querySelector('.cardMore')
+  more.setAttribute('aria-label','Действия · '+name)
+  cover.replaceChildren(more)
+  if(mode)more.remove()
   const title=esc(name),time='<time>'+date+' ноя</time>'
   list.insertAdjacentHTML('beforeend',mode?
-   '<div class="surveyLine">'+cover.outerHTML+'<div class="lineName">'+title+'</div><div class="lineBy">'+author+'</div>'+time+'</div>':
+   '<div class="surveyLine">'+cover.outerHTML+'<div class="lineName">'+title+'</div><div class="lineBy">'+author+'</div>'+time+more.outerHTML+'</div>':
    '<div class="survey">'+cover.outerHTML+'<h3>'+title+'</h3><div class="templateMeta"><span>'+author+'</span>'+time+'</div></div>')
  }
 }
@@ -438,7 +441,7 @@ function toggleFavorite(i){
  paintCards()
 }
 function folderUI(){
- document.querySelectorAll('#tools .create').forEach(b=>b.style.visibility=folder>=8?'hidden':'')
+ document.querySelectorAll('#tools .create').forEach(b=>b.style.visibility=folder>=8&&folder!==11?'hidden':'')
  statusBar.children[1].style.display=folder>=8?'none':''
 
  favLink.setAttribute('aria-label',favorites.size?'Избранное '+favorites.size:'Избранное')
@@ -756,4 +759,4 @@ if(more&&!document.body.classList.contains('catalog')){
 #list.templates .surveyLine{grid-template-columns:48px minmax(0,1fr) minmax(120px,22%) 110px}
 @container(max-width:650px){#list.templates .surveyLine{grid-template-columns:48px minmax(0,1fr) 118px 58px}}
 @container(max-width:560px){#list.templates .surveyLine:not(.columnNames){grid-template-columns:48px minmax(0,1fr) 58px}#list.templates .surveyLine time{grid-row:2;grid-column:3}#list.templates .lineName{grid-column:2/4}#list.templates .lineBy{grid-row:2;grid-column:2}}
-</style>
+</style><style>#list.templates .surveyLine{padding-right:38px}.templates .surveyLine .cardMore{position:absolute;right:6px;top:18px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#656c87;cursor:pointer}.templates .surveyLine .cardMore:hover{background:white}</style>
