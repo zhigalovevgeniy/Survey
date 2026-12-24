@@ -425,9 +425,11 @@ function sortHeading(){
 const listHeading=sortHeading()
 const favorites=new Set([0,1,2,3,4,5,6,7])
 const favLink=tree.children[0],mineLink=tree.children[1]
-const sources={8:[2,12,21],9:[0,17],10:[18,20],12:[1,5,11,15,22]}
+const sources={8:[14,12,21],9:[0,17],10:[18,6],12:[1,5,7,10,16]}
 function inFolder(i){return folder===0?favorites.has(i):sources[folder]?sources[folder].includes(i):true}
 function starControl(i){
+ if(folder>=8)return ''
+
  const on=favorites.has(i)
  return '<button class="favStar" aria-label="'+(on?'Убрать из избранного':'Добавить в избранное')+' · '+surveysData[i][0]+'" aria-pressed="'+on+'" onclick="toggleFavorite('+i+')"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2L14.7 9H22L16.1 13.7L18.3 21L12 16.7L5.7 21L7.9 13.7L2 9H9.3Z" fill="'+(on?'currentColor':'none')+'" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6"/></svg></button>'
 }
@@ -436,6 +438,9 @@ function toggleFavorite(i){
  paintCards()
 }
 function folderUI(){
+ document.querySelectorAll('#tools .create').forEach(b=>b.style.visibility=folder>=8?'hidden':'')
+ statusBar.children[1].style.display=folder>=8?'none':''
+
  favLink.setAttribute('aria-label',favorites.size?'Избранное '+favorites.size:'Избранное')
  favLink.classList.toggle('activeFav',folder===0)
  mineLink.classList.toggle('inactiveMine',folder===0)
@@ -694,7 +699,9 @@ function build(full){
  ([3,12].includes(i)?'<hr>':'')+'<button class="'+([0,1,10].includes(i)?'sub':'')+'"><span aria-hidden="true" class="kitIcon'+(i===6?' danger':'')+'">&#x'+icons[i]+';</span>'+(i===3&&favorites.has(index)?'Убрать из избранного':label)+(i===14?'<em>Сравнить</em>':'')+'</button>').join('')+
  '<button class="expand" aria-expanded="'+full+'" aria-label="'+(full?'Свернуть':'Ещё')+'"><svg width="20" height="10"><path d="M1 2L10 7 19 2" stroke="#8991a9" fill="none"/></svg></button>'
  items.querySelector('.expand').onclick=()=>{build(!full);position()}
- items.querySelectorAll('button')[3].onclick=()=>{menu.hidePopover();toggleFavorite(index)}
+ const actions=items.querySelectorAll('button')
+ if(folder>=8){actions[3].remove();actions[7].remove()}
+ else actions[3].onclick=()=>{menu.hidePopover();toggleFavorite(index)}
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('.cardMore')
@@ -736,13 +743,13 @@ if(more&&!document.body.classList.contains('catalog')){
  for(let id=8;id<=10;id++)setupSource(tree.children[id],id)
  more.disabled=false
  more.onclick=()=>{
-  for(const id of [11,12]){const b=document.createElement('button');setupSource(b,id);more.before(b)}
+  for(const id of [12,11]){const b=document.createElement('button');setupSource(b,id);more.before(b)}
   more.remove()
  }
 }
 }
 </script><style>
-#tree button.extra.source[aria-current=true]{background:#ebf4ff;color:#8991a9;font-weight:700;border-radius:6px}
+#tree button.extra.source[aria-current=true]{background:#ebf4ff;color:#000;font-weight:400;border-radius:6px}
 #tree .source[aria-current=true]:before{content:"";position:absolute;left:0;top:8px;height:16px;width:3px;background:#c40;border-radius:3px}
 .templateMeta{display:flex;align-items:center;justify-content:space-between;white-space:nowrap;color:#8991a9;font:12px Arial;margin:8px 9px 10px;gap:4px}
 .templateMeta time{color:#b5bac9}
