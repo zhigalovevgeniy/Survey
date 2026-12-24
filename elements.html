@@ -362,21 +362,23 @@ function updateStatuses(){
  })
 }
 const templateData=[
- ['Оценка работы поддержки',9,'Жигалов Евгений',18],
- ['Анкета участника конференции',17,'Жигалов Евгений',12],
- ['Условия удалённой работы',12,'Жигалов Евгений',21],
- ['Оценка качества доставки',7,'Жигалов Евгений',5],
- ['Отзывы гостей отеля',16,'Жигалов Евгений',9]
+ ['Оценка работы поддержки',9,1,18],
+ ['Анкета участника конференции',17,4,12],
+ ['Условия удалённой работы',12,5,21],
+ ['Оценка качества доставки',7,2,5],
+ ['Отзывы гостей отеля',16,3,9]
 ]
 function renderTemplates(){
  const rows=templateData.slice()
- if(order===1||order===3)rows.sort((a,b)=>a[order-1].localeCompare(b[order-1],'ru'))
+ if(order===1)rows.sort((a,b)=>a[0].localeCompare(b[0],'ru'))
+ if(order===3)rows.sort((a,b)=>a[2]-b[2])
  if(order===2)rows.sort((a,b)=>b[3]-a[3])
  if(reverse)rows.reverse()
  list.className=mode?'lines templates':'templates'
- list.innerHTML=mode?sortHeading():''
+ list.innerHTML=mode?sortHeading().replace('Автор','Время'):''
  list.querySelectorAll('.columnNames span:nth-child(n+4)').forEach(el=>el.remove())
- for(const [name,pic,author,date] of rows){
+ for(const [name,pic,minutes,date] of rows){
+  const duration='~ '+minutes+' мин'
   const tile=document.createElement('template')
   tile.innerHTML=makeCard(pic)
   const cover=tile.content.querySelector('.cover')
@@ -386,8 +388,8 @@ function renderTemplates(){
   if(mode)more.remove()
   const title=esc(name),time='<time>'+date+' ноя</time>'
   list.insertAdjacentHTML('beforeend',mode?
-   '<div class="surveyLine">'+cover.outerHTML+'<div class="lineName">'+title+'</div><div class="lineBy">'+author+'</div>'+time+more.outerHTML+'</div>':
-   '<div class="survey">'+cover.outerHTML+'<h3>'+title+'</h3><div class="templateMeta"><span>'+author+'</span>'+time+'</div></div>')
+   '<div class="surveyLine">'+cover.outerHTML+'<div class="lineName">'+title+'</div><div class="lineBy">'+duration+'</div>'+time+more.outerHTML+'</div>':
+   '<div class="survey">'+cover.outerHTML+'<h3>'+title+'</h3><div class="templateMeta"><span>'+duration+'</span>'+time+'</div></div>')
  }
 }
 function paintCards(){folderUI();
@@ -849,11 +851,121 @@ if(more&&!document.body.classList.contains('catalog')){
  const popup=document.getElementById('folderEditor')
  trigger.disabled=false
  trigger.onclick=()=>popup.showModal()
+ popup.querySelectorAll('.save,[title="Закрыть"]').forEach(b=>{
+  b.disabled=false
+  b.onclick=()=>popup.close()
+ })
  popup.onclick=e=>{
   if(e.target!==popup)return
   const r=popup.getBoundingClientRect()
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)popup.close()
  }
  popup.onkeydown=e=>e.stopPropagation()
+})()
+</script><style>
+#picker{position:fixed;inset:0 0 0 auto;margin:0;width:min(779px,100vw);max-width:100vw;height:100dvh;max-height:none;border:0;border-radius:0 9px 0 0;background:#f8f8f8;color:#000;padding:0;box-shadow:-5px 0 22px #0002;font:15px Arial}
+#picker[open]{display:grid;grid-template:51px minmax(0,1fr)/240px minmax(0,1fr) 52px}
+#picker::backdrop{background:#0002}
+#picker button{margin:0;padding:0;color:inherit;text-align:left}
+#picker .top{grid-column:1/-1;display:flex;align-items:center;gap:30px;padding:0 10px 5px 12px}
+#picker strong{font:bold 18px Arial;white-space:nowrap}
+#picker input{border-radius:20px;border:1px solid #e5e5e8;outline:none;background:white;padding:0 26px 0 11px;width:100%;height:24px;font:14px Arial;margin:0}
+#picker input:focus{border-color:#e5e5e8}
+#picker input::placeholder{color:#b7bed1}
+#picker .find{width:216px;position:relative}
+ #picker .find:after{transform:scaleX(-1);content:"\e623";font:16px cbuc-icons;color:#656c87;position:absolute;right:8px;top:4px;pointer-events:none}
+#picker .dismiss{margin-left:auto;flex:none;display:grid;place-items:center;width:32px;height:32px;background:#ededed;color:#656c87;font:21px cbuc-icons;border-radius:50%}
+#picker .dismiss:hover{background:#dddfe7}
+#picker nav{display:block;height:auto;padding:0 11px 0 4px;overflow:auto}
+#picker nav button{display:block;position:relative;width:100%;height:28px;margin-bottom:2px;border-radius:6px;padding-left:36px}
+#picker nav button:first-child{padding-left:16px}
+#picker nav button:hover{background:#ebf4ff}
+#picker nav button[aria-current=true]{font-weight:bold;background:#e7e9ed}
+#picker nav button[aria-current=true]:before{content:"";position:absolute;left:0;top:7px;width:3px;height:16px;background:#c40;border-radius:2px}
+#picker .sales{position:relative}
+#picker .sales button:first-child{padding-left:36px}
+#picker .sales .expand{position:absolute;top:0;left:10px;width:28px;padding:0}
+#picker .expand:after{content:"";position:absolute;top:10px;left:10px;width:6px;height:6px;border:solid #8991a9;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .16s}
+#picker .expand[aria-expanded=true]:after{transform:rotate(45deg)}
+#picker nav .nested button{padding-left:56px}
+#picker nav hr{border:0;border-top:1px solid #e9eaed;margin:49px 15px 9px}
+#picker nav .fresh{padding-left:16px;color:#8991a9;font-size:16px}
+#picker .fresh i{font:16px cbuc-icons;margin-right:8px}
+#picker .grid{overflow:auto;scrollbar-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;align-content:start;padding:1px 1px 16px}
+#picker .survey{height:239px;cursor:pointer;box-shadow:0 1px 9px #0001}
+#picker .survey:hover{box-shadow:0 2px 10px #0002}
+#picker .cover{width:100%;flex:1;min-height:0}
+#picker .cover:after{display:none}
+#picker .templateMeta{width:100%;margin:7px 0 11px;padding:0 8px}
+#picker .survey h3{margin:10px 8px 0}
+#picker .blank{align-items:center;justify-content:center;background:none;color:#8991a9;font-size:16px;box-shadow:none;outline:1px solid #e9e9e9}
+#picker .blank i{position:relative;font-size:0!important}#picker .blank i:before,#picker .blank i:after{content:"";position:absolute;background:currentColor;width:26px;height:2px}#picker .blank i:after{transform:rotate(90deg)}#picker .blank i{display:grid;place-items:center;font:26px cbuc-icons;width:56px;height:56px;border:2px solid;border-radius:50%;margin-bottom:9px}
+#picker :is(.blank,.fresh):hover{color:#0055a5;background:#ebf4ff}
+#picker #bottom{position:absolute;right:10px;bottom:6px}
+#picker .none{grid-column:1/-1;text-align:center;color:#8991a9;margin-top:60px}
+@media(max-width:690px){#picker[open]{grid-template-columns:210px 1fr 40px}#picker .grid{grid-template-columns:1fr}#picker .top{gap:10px}#picker nav button{font-size:13px}}
+</style>
+<dialog id="picker" aria-label="Выберите шаблон">
+<div class="top"><strong>Выберите шаблон</strong><div class="find"><input type="search" placeholder="Найти" aria-label="Найти шаблон"></div><button class="dismiss" aria-label="Закрыть панель">&#xea27;</button></div>
+<nav aria-label="Разделы шаблонов">
+<button data-cat="all">Все</button><button data-cat="mine">Мои шаблоны</button>
+<div class="sales"><button data-cat="sales">Организация продаж</button><button class="expand" aria-label="Подразделы продаж" aria-expanded="false"></button></div>
+<div hidden class="nested"><button data-cat="service">Сервис</button><button data-cat="range">Ассортимент</button></div>
+<button data-cat="team">Опросы сотрудников</button><button data-cat="misc">Всякое разное</button>
+<hr><button class="fresh"><i>&#xe677;</i>С чистого листа</button>
+</nav><div class="grid"></div></dialog>
+<script>
+(()=>{
+ const add=document.querySelector('#tools .create')
+ if(!add||document.body.classList.contains('catalog'))return
+ const panel=document.getElementById('picker'),grid=panel.querySelector('.grid'),search=panel.querySelector('input'),arrow=panel.querySelector('.expand')
+ add.closest('main').append(panel)
+ const groups={
+ mine:templateData,
+ service:[['Опрос по итогу вебинара',0,1,10],['Обслуживание в ресторане',3,3,8],['Удобство приложения',21,2,7]],
+ range:[['Меню доставки',1,2,16],['Завтраки в кофейне',5,4,15],['Выбор десерта',23,1,14]],
+ team:[['Условия в офисе',4,3,11],['Программа ДМС',2,5,9],['Командный поход',6,2,8],['Корпоративное такси',14,4,7],['Питомцы в офисе',18,1,6],['Новогодний праздник',20,3,4]],
+ misc:[['Книжный клуб',15,4,23],['Занятия в бассейне',22,2,22],['Мастер-класс по керамике',13,3,20],['Станции велопроката',11,5,14],['Экопривычки',19,1,11],['Оснащение спортзала',8,2,1]]
+ }
+ groups.all=[...groups.service,...groups.range,...groups.team,...groups.misc,...groups.mine]
+ groups.sales=[...groups.service,...groups.range]
+ let active='all'
+ function draw(){
+  panel.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-current',b.dataset.cat===active))
+  const q=search.value.trim().toLowerCase()
+  grid.replaceChildren()
+  if(!q&&active==='all')grid.innerHTML='<button class="survey blank"><i>&#xe677;</i>С чистого листа</button>'
+  for(const [name,pic,minutes,date] of groups[active]){
+   if(!name.toLowerCase().includes(q))continue
+   const card=document.createElement('button')
+   card.className='survey'
+   const temp=document.createElement('template')
+   temp.innerHTML=makeCard(pic)
+   const cover=temp.content.querySelector('.cover')
+   cover.replaceChildren()
+   card.append(cover)
+   card.insertAdjacentHTML('beforeend','<h3>'+esc(name)+'</h3><div class="templateMeta"><span>~ '+minutes+' мин</span><time>'+date+' ноя</time></div>')
+   grid.append(card)
+  }
+  if(!grid.children.length)grid.innerHTML='<div class="none">Шаблоны не найдены</div>'
+  grid.scrollTop=0
+ }
+ const nested=panel.querySelector('.nested')
+ function expand(open){nested.hidden=!open;arrow.setAttribute('aria-expanded',open)}
+ arrow.onclick=()=>expand(nested.hidden)
+ panel.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{active=b.dataset.cat;search.value='';draw()})
+ search.oninput=draw
+ panel.querySelector('.dismiss').onclick=()=>panel.close()
+ panel.onclick=e=>{if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left)panel.close()}
+ panel.onkeydown=e=>e.stopPropagation()
+ const footer=document.getElementById('bottom')
+ add.disabled=false
+ add.onclick=()=>{
+  closeLayer()
+  active='all';search.value='';expand(false);draw()
+  panel.append(footer)
+  panel.showModal()
+ }
+ panel.onclose=()=>add.closest('main').append(footer)
 })()
 </script>
