@@ -794,7 +794,7 @@ if(more&&!document.body.classList.contains('catalog')){
 .branchToggle[aria-expanded=false]:before{transform:rotate(-45deg)}
 #tree button.folderLabel[hidden]{display:none!important}
 </style><style>
-#folderEditor{position:fixed;inset:auto;margin:0;width:min(500px,96vw);padding:0 6px 8px;border:0;border-radius:8px;background:#f8f8f8;box-shadow:0 2px 20px #0003;font:15px Arial}
+#folderEditor{position:fixed;inset:0;margin:auto;width:min(500px,96vw);padding:0 6px 8px;border:0;border-radius:8px;background:#f8f8f8;box-shadow:0 2px 20px #0003;font:15px Arial}
 #folderEditor input[hidden]{display:none!important}#folderEditor button[data-upload]{color:#000}#folderEditor form{margin:0;padding:0}#folderEditor::backdrop{background:transparent}
 #folderEditor .bar{display:flex;align-items:center;gap:10px;height:56px;padding:4px 4px 0 10px}
 #folderEditor button{margin:0;display:flex;align-items:center;justify-content:center;gap:4px;background:#ededed;height:24px;padding:0 13px;border-radius:18px;transition:.16s}
@@ -848,12 +848,7 @@ if(more&&!document.body.classList.contains('catalog')){
  if(!trigger)return
  const popup=document.getElementById('folderEditor')
  trigger.disabled=false
- trigger.onclick=()=>{
-  const r=trigger.getBoundingClientRect()
-  popup.style.left=Math.max(6,Math.min(r.left,innerWidth-508))+'px'
-  popup.style.top=Math.max(4,Math.min(r.bottom+5,innerHeight-302))+'px'
-  popup.showModal()
- }
+ trigger.onclick=()=>popup.showModal()
  popup.onclick=e=>{
   if(e.target!==popup)return
   const r=popup.getBoundingClientRect()
