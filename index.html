@@ -392,6 +392,7 @@ function renderTemplates(){
    '<div class="surveyLine">'+cover.outerHTML+'<div class="lineName">'+title+'</div><div class="lineBy">'+duration+'</div>'+time+more.outerHTML+'</div>':
    '<div class="survey">'+cover.outerHTML+'<h3>'+title+'</h3><div class="templateMeta"><span>'+duration+'</span>'+time+'</div></div>')
  }
+ list.dispatchEvent(new CustomEvent('records',{detail:rows}))
 }
 function paintCards(){folderUI();
  sideTools.children[1].classList.toggle('tileIcon',mode===0)
@@ -408,6 +409,7 @@ function paintCards(){folderUI();
  if(reverse)ids.reverse()
  list.className=mode?'lines':''
  list.innerHTML=ids.length?(mode?sortHeading():'')+ids.map(mode?surveyLine:makeCard).join(''):'<div class=empty>Опросов нет</div>'
+ list.dispatchEvent(new CustomEvent('records',{detail:ids}))
 }
 function menuMarkup(sort){
  const labels=menus[sort?174677:174642][3].slice(0,sort?3:2)
@@ -439,7 +441,16 @@ const listHeading=sortHeading()
 const favorites=new Set([0,1,2,3,4,5,6,7])
 const favLink=tree.children[0],mineLink=tree.children[1]
 const sources={8:[14,12,21],9:[0,17],10:[18,6],12:[1,5,7,10,16]}
-function inFolder(i){
+const locations=new Map()
+sources[12]=sources[12].map(id=>{
+ const copy=surveysData.push([...surveysData[id]])-1
+ surveysData[copy][6]??=id
+ locations.set(copy,12)
+ return copy
+})
+function inFolder(i,folderId=folder){
+ const folder=folderId
+ if(folder>0&&folder<8&&locations.has(i)){const target=locations.get(i);return folder===2?target>=3&&target<=7:target===folder}
  if(folder===0)return favorites.has(i)
  if(folder===1)return i<personalCount
  if(folder===2)return i>=personalCount
@@ -456,6 +467,10 @@ function toggleFavorite(i){
  paintCards()
 }
 function folderUI(){
+ tree.querySelectorAll('[data-source]').forEach(b=>{
+  const id=+b.dataset.source
+  b.querySelector('.favCount').textContent=(id===11?templateData.length:sources[id].length)||''
+ })
  document.querySelectorAll('#tools .create').forEach(b=>b.style.visibility=folder>=8&&folder!==11?'hidden':'')
  statusBar.children[1].style.display=folder>=8?'none':''
 
@@ -468,7 +483,7 @@ function folderUI(){
   if(i>=2){item.classList.remove('closed');item.setAttribute('aria-label',dirs[0][i]);item.removeAttribute('aria-expanded')}
 
   item.setAttribute('aria-current',i===folder?'true':'false')
-  const count=[favorites.size,personalCount,surveysData.length-personalCount,...companyGroups.map(group=>group.length)][i]
+  const count=surveysData.filter((_,j)=>inFolder(j,i)).length
   item.innerHTML='<span class="folderText">'+esc(dirs[0][i])+'</span>'+(count?'<span class="favCount">'+count+'</span>':'')
  })
  const parent=tree.children[2]
@@ -966,5 +981,114 @@ if(more&&!document.body.classList.contains('catalog')){
   panel.showModal()
  }
  panel.onclose=()=>add.closest('main').append(footer)
+})()
+</script>
+<style>
+#list .surveyLine .cardMore:hover{color:#313e78;background:transparent}
+#sideTools .bulkToggle{background:none;font:20px/32px cbuc-icons;color:#656c87;cursor:pointer;padding:0}
+#sideTools .bulkToggle[aria-pressed=true]{color:#313e78}
+#bulkBar{position:absolute;top:78px;left:251px;right:60px;height:36px;background:#f5faff;border-radius:8px;box-shadow:0 2px 6px #0001;font:14px Arial;align-items:center;gap:12px;padding:0 8px 0 4px;z-index:3}
+#bulkBar:not([hidden]),#bulkBar label,#bulkBar button{display:flex;align-items:center;gap:4px}
+#bulkBar:not([hidden]){gap:12px}
+#bulkBar label,#bulkBar button{margin:0;padding:0;width:auto;white-space:nowrap;flex:none;color:black;font:inherit;cursor:pointer}
+#bulkBar button:hover{color:#313e78}
+#bulkBar button:disabled{opacity:.48;cursor:default}
+#bulkBar i{font:16px cbuc-icons;color:#656c87}
+#bulkBar .remove i{color:#d20;font-size:21px}
+#bulkBar .end{margin-left:auto;color:#abb1bd;font:18px cbuc-icons}
+#bulkBar .dest{position:absolute;top:36px;left:100px;background:white;padding:6px;border-radius:8px;box-shadow:0 3px 18px #0002}
+#bulkBar .dest button{width:100%;padding:8px;border-radius:6px}
+#bulkBar .dest button:hover{background:#eff0f4}
+#bulkBar:not([hidden])~#list{top:129px}
+@media(max-width:1000px){#bulkBar{top:116px}#bulkBar:not([hidden])~#list{top:167px}}
+input.bulkBox{appearance:none;width:12px;height:12px;flex:none;margin:0;border:1px solid #cdd3dc;border-radius:4px;background:white;cursor:pointer;pointer-events:auto;padding:0}
+input.bulkBox:checked{background:white url(data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiB2aWV3Qm94PSIwIDAgMTIgMTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJfY2hlY2tib3giPgo8cmVjdCB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSI0IiBmaWxsPSJ3aGl0ZSIvPgo8ZyBpZD0iUmVjdGFuZ2xlIDcwMSI+CjwvZz4KPHBhdGggaWQ9IlN1YnRyYWN0IiBkPSJNOCAwLjVDOCAwLjIyMzg1OCA3Ljc3NjE0IDAgNy41IDBINEMxLjc5MDg2IDAgMCAxLjc5MDg2IDAgNFY4QzAgMTAuMjA5MSAxLjc5MDg2IDEyIDQgMTJIOEMxMC4yMDkxIDEyIDEyIDEwLjIwOTEgMTIgOFY3LjVDMTIgNy4yMjM4NiAxMS43NzYxIDcgMTEuNSA3QzExLjIyMzkgNyAxMSA3LjIyMzg2IDExIDcuNVY4QzExIDkuNjU2ODUgOS42NTY4NSAxMSA4IDExSDRDMi4zNDMxNSAxMSAxIDkuNjU2ODUgMSA4VjRDMSAyLjM0MzE1IDIuMzQzMTUgMSA0IDFINy41QzcuNzc2MTQgMSA4IDAuNzc2MTQyIDggMC41WiIgZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGZpbGw9IiNEMkQ2REEiLz4KPHBhdGggaWQ9IlIgKFN0cm9rZSkiIGQ9Ik0xMS43NjA5IDEuMTY5ODVDMTIuMDU0OSAxLjQxNjU3IDEyLjA4MTQgMS44NDE1OSAxMS44MjAxIDIuMTE5MTVMNi40MzY1MiA4Ljc3NDMxQzYuMjk3MDYgOC45MjI0MiA2LjA5NTQ5IDkuMDA0OTEgNS44ODU2NCA4Ljk5OTc3QzUuNjc1NzkgOC45OTQ2MyA1LjQ3OTAzIDguOTAyMzcgNS4zNDc4OSA4Ljc0NzY0TDMuMTU2MTIgNi4xNjE0NEMyLjkxMDM2IDUuODcxNDUgMi45NjAxNyA1LjQ0ODMxIDMuMjY3MzcgNS4yMTYzMkMzLjU3NDU2IDQuOTg0MzMgNC4wMjI4MyA1LjAzMTM0IDQuMjY4NTggNS4zMjEzM0w1LjkzMjc5IDcuMjg1MDNMMTAuNzU1MyAxLjIyNTY5QzExLjAxNjYgMC45NDgxMzMgMTEuNDY2OSAwLjkyMzEzMiAxMS43NjA5IDEuMTY5ODVaIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZmlsbD0iI0NDM0QwMCIvPgo8L2c+Cjwvc3ZnPgo=) center/contain no-repeat;border:0}
+input.bulkBox:indeterminate{background:white radial-gradient(circle,#e45a00 3px,transparent 3.5px)}
+#list .bulkBox{position:absolute;left:4px;top:24px;z-index:2}
+#list .cover .bulkBox{top:15px;left:12px}
+#list.selecting .cover .favStar{left:28px}
+#list.selecting .surveyLine{padding-left:21px}
+#list.selecting :is(.survey,.surveyLine:not(.columnNames)){cursor:pointer}
+</style>
+<script>
+(()=>{
+ if(document.body.classList.contains('catalog'))return
+ const toggle=sideTools.children[2],bar=document.createElement('div')
+ toggle.disabled=false
+ toggle.className='tool bulkToggle'
+ bar.id='bulkBar'
+ bar.hidden=true
+ bar.innerHTML='<label><input type="checkbox" class="bulkBox"><span></span></label><button class="move"><i>&#xe63f;</i>В другой раздел</button><button class="remove"><i>&#xe66c;</i>Удалить</button><button class="end" aria-label="Снять выделение и выйти">&#xe66c;</button><div class="dest" hidden></div>'
+ list.before(bar)
+ const all=bar.querySelector('input'),move=bar.querySelector('.move'),remove=bar.querySelector('.remove'),dest=bar.querySelector('.dest')
+ const chosen=new Set()
+ let section=folder,boxes=[]
+ function sync(){
+  const n=chosen.size
+  all.checked=n>0&&n===boxes.length
+  all.indeterminate=n>0&&!all.checked
+  all.disabled=!boxes.length
+  all.title=all.checked?'Снять выделение со всех':'Выделить все'
+  all.setAttribute('aria-label',all.title)
+  bar.querySelector('span').textContent='Отмечено '+n
+  move.disabled=remove.disabled=!n
+  dest.hidden=true
+  for(const [box,id] of boxes)box.checked=chosen.has(id)
+ }
+ function refresh(ids){
+  if(section!==folder){chosen.clear();section=folder}
+  list.classList.toggle('selecting',!bar.hidden)
+  boxes=[]
+  if(bar.hidden)return
+  for(const id of chosen)if(!ids.includes(id))chosen.delete(id)
+  list.querySelectorAll('.survey,.surveyLine:not(.columnNames)').forEach((row,k)=>{
+   const id=ids[k],box=document.createElement('input')
+   box.type='checkbox';box.className='bulkBox'
+   box.setAttribute('aria-label','Выбрать · '+row.querySelector('h3,.lineName').textContent)
+   boxes.push([box,id])
+   box.onchange=()=>{if(box.checked)chosen.add(id);else chosen.delete(id);sync()}
+   row.onclick=e=>{if(!e.target.closest('button,input,a'))box.click()}
+   ;(mode?row:row.querySelector('.cover')).append(box)
+  })
+  move.style.display=folder===11?'none':''
+  sync()
+ }
+ list.addEventListener('records',e=>refresh(e.detail))
+ function show(on){
+  bar.hidden=!on
+  toggle.innerHTML=on?'&#xeb8e;':'&#xe644;'
+  toggle.title=on?'Завершить выбор':'Выбрать';toggle.setAttribute('aria-label',toggle.title)
+  toggle.setAttribute('aria-pressed',String(on))
+  chosen.clear()
+  if(on||list.classList.contains("selecting"))paintCards()
+ }
+ toggle.onclick=()=>{closeLayer();show(bar.hidden)}
+ bar.querySelector('.end').onclick=()=>show(false)
+ all.onchange=()=>{chosen.clear();if(all.checked)for(const [,id] of boxes)chosen.add(id);sync()}
+ function transfer(target){
+  for(const id of chosen){
+   if(folder===11){templateData.splice(templateData.indexOf(id),1);continue}
+   if(folder>=8)sources[folder]=sources[folder].filter(i=>i!==id)
+   if(folder<8||target!==12)locations.set(id,target)
+   if(target===12){
+    if(folder<8)favorites.delete(id)
+    if(folder!==12&&!sources[12].includes(id))sources[12].push(id)
+   }
+  }
+  chosen.clear();paintCards()
+ }
+ move.onclick=()=>{
+  dest.replaceChildren()
+  for(const id of [1,3,4,5,6,7]){
+   if(id===folder)continue
+   const b=document.createElement('button')
+   b.textContent=dirs[0][id];b.onclick=()=>transfer(id);dest.append(b)
+  }
+  dest.hidden=!dest.hidden
+ }
+ remove.onclick=()=>transfer(12)
+ document.addEventListener('click',e=>{if(!move.contains(e.target))dest.hidden=true})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bar.hidden&&!document.querySelector('dialog[open]')){if(!dest.hidden)dest.hidden=true;else show(false)}})
+ show(false)
 })()
 </script>
