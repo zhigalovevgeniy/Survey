@@ -354,8 +354,36 @@ function updateStatuses(){
   b.onclick=()=>{filter=i;closeLayer();paintCards();list.scrollTop=0}
  })
 }
+const templateData=[
+ ['Оценка работы поддержки',9,'Белова Ирина',18],
+ ['Анкета участника конференции',17,'Жигалов Евгений',12],
+ ['Условия удалённой работы',12,'Власова Ольга',21],
+ ['Оценка качества доставки',7,'Петров Антон',5],
+ ['Отзывы гостей отеля',16,'Лебедева Мария',9]
+]
+function renderTemplates(){
+ const rows=templateData.slice()
+ if(order===1||order===3)rows.sort((a,b)=>a[order-1].localeCompare(b[order-1],'ru'))
+ if(order===2)rows.sort((a,b)=>b[3]-a[3])
+ if(reverse)rows.reverse()
+ list.className=mode?'lines templates':'templates'
+ list.innerHTML=mode?sortHeading():''
+ list.querySelectorAll('.columnNames span:nth-child(n+4)').forEach(el=>el.remove())
+ for(const [name,pic,author,date] of rows){
+  const tile=document.createElement('template')
+  tile.innerHTML=makeCard(pic)
+  const cover=tile.content.querySelector('.cover')
+  cover.replaceChildren()
+  const title=esc(name),time='<time>'+date+' ноя</time>'
+  list.insertAdjacentHTML('beforeend',mode?
+   '<div class="surveyLine">'+cover.outerHTML+'<div class="lineName">'+title+'</div><div class="lineBy">'+author+'</div>'+time+'</div>':
+   '<div class="survey">'+cover.outerHTML+'<h3>'+title+'</h3><div class="templateMeta"><span>'+author+'</span>'+time+'</div></div>')
+ }
+}
 function paintCards(){folderUI();
  sideTools.children[1].classList.toggle('tileIcon',mode===0)
+ statusBar.style.display=folder===11?'none':''
+ if(folder===11)return renderTemplates()
  updateStatuses()
  const ids=surveysData.map((_,i)=>i).filter(i=>inFolder(i)&&(!filter||surveysData[i][1]===filter-1))
  if(order===1)ids.sort((a,b)=>surveysData[a][0].localeCompare(surveysData[b][0],'ru'))
@@ -418,7 +446,8 @@ function folderUI(){
   item.innerHTML='<span class="folderText">'+esc(dirs[0][i])+'</span>'+(count?'<span class="favCount">'+count+'</span>':'')
  })
  heading.className=folder===1?'home':''
- heading.textContent=dirs[0][folder]
+ heading.textContent=folder===11?'Мои шаблоны':dirs[0][folder]
+ tree.querySelector('.templatesLink')?.setAttribute('aria-current',String(folder===11))
 }
 ;[favLink,mineLink].forEach((b,i)=>{
  b.disabled=false;b.onclick=()=>{if(folder===i)return;folder=i;filter=0;paintCards();list.scrollTop=0}
@@ -694,8 +723,16 @@ const more=document.querySelector('main #tree button[title="Ещё"]')
 if(more&&!document.body.classList.contains('catalog')){
  more.disabled=false
  more.onclick=()=>{
-  more.outerHTML='<button disabled class="extra source"><i aria-hidden="true">&#xea39;</i>Мои шаблоны</button><button disabled class="extra source"><i aria-hidden="true">&#xe92a;</i>Удалённые</button>'
+  more.outerHTML='<button class="extra source templatesLink" onclick="folder=11;filter=0;if(order>3){order=0;reverse=false}paintCards();list.scrollTop=0"><i aria-hidden="true">&#xea39;</i>Мои шаблоны</button><button disabled class="extra source"><i aria-hidden="true">&#xe92a;</i>Удалённые</button>'
  }
 }
 }
-</script>
+</script><style>
+#tree button.templatesLink[aria-current=true]{background:#ebf4ff;color:black;font-weight:700;border-radius:6px}
+#tree .templatesLink[aria-current=true]:before{content:"";position:absolute;left:0;top:8px;height:16px;width:3px;background:#c40;border-radius:3px}
+.templateMeta{display:flex;align-items:center;justify-content:space-between;white-space:nowrap;color:#8991a9;font:12px Arial;margin:8px 9px 10px;gap:4px}
+.templateMeta time{color:#b5bac9}
+#list.templates .surveyLine{grid-template-columns:48px minmax(0,1fr) minmax(120px,22%) 110px}
+@container(max-width:650px){#list.templates .surveyLine{grid-template-columns:48px minmax(0,1fr) 118px 58px}}
+@container(max-width:560px){#list.templates .surveyLine:not(.columnNames){grid-template-columns:48px minmax(0,1fr) 58px}#list.templates .surveyLine time{grid-row:2;grid-column:3}#list.templates .lineName{grid-column:2/4}#list.templates .lineBy{grid-row:2;grid-column:2}}
+</style>
