@@ -437,6 +437,7 @@ const favorites=new Set([0,1,2,3,4,5,6,7])
 const favLink=tree.children[0],mineLink=tree.children[1]
 const sources={8:[14,12,21],9:[0,17],10:[18,6],12:[1,5,7,10,16]}
 function inFolder(i){
+ if(folder<0)return false
  if(folder===0)return favorites.has(i)
  if(folder===1)return i<personalCount
  if(folder===2)return i>=personalCount
@@ -453,6 +454,7 @@ function toggleFavorite(i){
  paintCards()
 }
 function folderUI(){
+ tree.querySelectorAll('.userDir').forEach(b=>b.setAttribute('aria-current',String(+b.dataset.dir===folder)))
  document.querySelectorAll('#tools .create').forEach(b=>b.style.visibility=folder>=8&&folder!==11?'hidden':'')
  statusBar.children[1].style.display=folder>=8?'none':''
 
@@ -515,7 +517,7 @@ if(true||location.pathname.endsWith('elements.html')){
  add('Шапка Saby','<aside>'+[20,85,150].map(y=>shot('heads',20,y,200,45)).join('')+'</aside>','Обычное состояние, наведение и задержка 1 с. При уходе указателя снова появляется логотип.')
  add('Боковое меню','<aside>'+shot('wide',0,45,200,33)+shot('wide',0,318,200,80)+'</aside>','Ширина 200 px. Меню зафиксировано. Раздел «Маркетинг» открыт, «Опросы» выбраны.')
  add('Создать опрос',group(shot('frame',12,9,40,26),shot('frame',12,9,40,26,'border-radius:20px;box-shadow:0 0 6px #0085f266')),'При наведении появляется голубая тень. Создание отключено.')
- add('Создать папку',group(shot('frame',64,9,40,26),shot('frame',64,9,40,26,'border-radius:20px;box-shadow:0 1px 6px #0002')),'Обычное состояние и наведение. Создание отключено.')
+ add('Создать папку',group(shot('frame',64,9,40,26),shot('frame',64,9,40,26,'border-radius:20px;box-shadow:0 1px 6px #0002')),'По клику открывается форма создания папки.')
  add('Поиск',shot('frame',952,9,352,26),'Поле «Найти». Ввод отключён.')
  add('Избранное',group(starControl(0),starControl(0).replace('fill="currentColor"','fill="none"')),'Закрашенная звезда добавляет опрос в избранное, контурная исключает. Счётчик показывает общее число отмеченных опросов во всех статусах.')
  add('Папки','<div id="tree">'+Array.from(tree.children).slice(0,4).map(b=>b.outerHTML).join('')+'</div>','Жирным выделяется только активный пункт. При наведении меняется только фон. Фон неактивных строк прозрачный.')
@@ -793,4 +795,108 @@ if(more&&!document.body.classList.contains('catalog')){
 .branchToggle:before{content:"";width:6px;height:6px;border:solid #8991a9;border-width:0 1.7px 1.7px 0;transform:translateY(-1px) rotate(45deg);transition:transform .18s ease}
 .branchToggle[aria-expanded=false]:before{transform:rotate(-45deg)}
 #tree button.folderLabel[hidden]{display:none!important}
+</style><style>
+#folderEditor{position:fixed;inset:auto;margin:0;width:min(500px,96vw);padding:0 6px 8px;border:0;border-radius:8px;background:#f8f8f8;box-shadow:0 2px 20px #0003;font:15px Arial}
+#folderEditor input[hidden]{display:none!important}#folderEditor button[data-upload]{color:#000}#folderEditor form{margin:0;padding:0}#folderEditor::backdrop{background:transparent}
+#folderEditor .bar{display:flex;align-items:center;gap:10px;height:56px;padding:4px 4px 0 10px}
+#folderEditor button{margin:0;display:flex;align-items:center;justify-content:center;gap:4px;background:#ededed;height:24px;padding:0 13px;border-radius:18px;transition:.16s}
+#folderEditor button:hover{box-shadow:inset 0 0 0 1px #dcdde3}
+#folderEditor .round{padding:0;width:28px;height:28px;color:#656c87;background:transparent;font:21px Arial}
+#folderEditor .round:hover{color:#354267;box-shadow:none}
+#folderEditor button:disabled{opacity:.32;cursor:default}
+#folderEditor .save{background:#0aa529;color:white;box-shadow:0 1px 6px #0002}
+#folderEditor .save:hover{background:#078921;box-shadow:0 1px 8px #07892155}
+#folderEditor .fields{display:grid;gap:10px;padding:10px;border-radius:8px;background:#eae9ee center/cover;margin-bottom:9px}
+#folderEditor :is(input,textarea,select){border:none;box-shadow:none;margin:0;border-radius:7px;transition:.16s}
+#folderEditor .fields input{width:100%;height:74px;background:#f8f8f8;padding:30px 12px 6px;font:bold 28px Arial;outline:none}
+#folderEditor input::placeholder{color:#adadad}
+#folderEditor textarea{width:100%;height:52px;resize:none;background:white;padding:16px 12px;font:16px Arial;outline:none}
+#folderEditor textarea::placeholder{color:#b5bcd1}
+
+#folderEditor .desc{position:relative;height:52px}
+#folderEditor .formats{display:none;position:absolute;right:12px;top:11px}
+#folderEditor .desc:is(:hover,:focus-within) textarea:placeholder-shown + .formats{display:flex}
+#folderEditor .formats button{width:30px;height:30px;padding:0;background:none;color:#bbbdc4;border-radius:5px;font:18px Arial}
+#folderEditor .formats button:hover{background:#eff0f4;color:#656c87;box-shadow:none}
+#folderEditor .fields input:hover{background-color:#f8f8f8}
+#folderEditor .save:hover{color:white}
+
+#folderEditor label{margin:0;height:32px;display:flex;align-items:center;padding-left:10px;color:#8991a9}
+#folderEditor label span{width:92px}
+#folderEditor select{width:150px;appearance:none;background:transparent;color:#17325d;font:15px Arial;padding:5px 9px;cursor:pointer}
+#folderEditor select:hover{text-decoration:underline;color:#0055a5}
+#folderEditor svg{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round}
+#tree button.userDir{background:none;color:black;font:15px Arial;padding:0 12px 0 36px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
+#tree button.userDir:is(:hover,[aria-current=true]){background:#ebf4ff;border-radius:6px}
+#tree button.userDir[aria-current=true]{font-weight:bold}
 </style>
+<dialog id="folderEditor" aria-label="Создать папку"><form>
+<div class="bar">
+<button type="button" data-upload="logo"><svg width="16" height="16"><path d="M10 14H1V1h13v8M1 11l4-4 4 4 2-2M13 10v6m-3-3h6"/><circle cx="10" cy="5" r="1.5"/></svg>Логотип</button>
+<button type="button" data-upload="cover"><svg width="16" height="16"><rect x="2" y="1" width="12" height="5" rx="2"/><path d="M14 4h1v4H8v7H6v-5h2"/></svg>Шапка</button>
+<button type="reset" class="round" style="margin-left:auto" title="Сбросить" disabled>↺</button>
+<button class="round save" title="Сохранить"><svg width="16" height="16"><path d="M2 9l4 4 8-10" stroke-width="2"/></svg></button>
+<button type="button" class="round" title="Закрыть"><svg width="16" height="16"><path d="M2 2l12 12M2 14L14 2"/></svg></button>
+</div>
+<input type="file" hidden accept="image/*" name="logo"><input type="file" hidden accept="image/*" name="cover">
+<div class="fields"><input name="caption" placeholder="Название" autofocus required pattern=".*\S.*" maxlength="70" autocomplete="off"><div class="desc"><textarea name="description" placeholder="Описание"></textarea><div class="formats">
+<button type="button" title="Маркированный список"><svg width="16" height="16"><path d="M6 5h9M6 12h9"/><circle cx="2" cy="5" r="1"/><circle cx="2" cy="12" r="1"/></svg></button>
+<button type="button" title="Нумерованный список"><svg width="16" height="16"><path d="M6 5h9M6 12h9M1 2h1v5M1 10q3-2 2 1l-2 3h3"/></svg></button>
+<button type="button" title="Таблица"><svg width="16" height="16"><path d="M1 1h14v14H1zM8 1v14M1 6h14M1 10h14"/></svg></button>
+<button type="button" title="Колонки"><svg width="16" height="16"><path d="M1 1h14v14H1zM8 1v14"/></svg></button>
+<button type="button" title="Добавить">＋</button></div></div></div>
+<label><span>Вид</span><svg width="18" height="18" color="#656c87"><rect x=".5" y=".5" width="17" height="17" rx="1"/><path d="M1 6h16M1 12h16M9 1v16"/></svg><select name="layout"><option value="1">Таблица</option><option value="0">Плитки</option></select></label>
+<label><span>Сортировка</span><svg width="18" height="18" color="#656c87"><rect x="1.5" y="3.5" width="15" height="14" rx="2"/><path d="M5 1v4m8-4v4M2 8h14M6 11h2m2 0h2m-6 3h2"/></svg><select name="sorting"><option value="2">По дате</option><option value="1">По названию</option><option value="0">По порядку</option></select></label>
+</form></dialog>
+<script>
+(()=>{
+ const trigger=document.querySelector('#tools .create:nth-child(2)')
+ if(!trigger)return
+ const popup=document.getElementById('folderEditor'), form=popup.querySelector('form'), fields=form.elements, reset=form.querySelector('[type=reset]'), box=form.querySelector('.fields')
+ trigger.disabled=false
+ trigger.onclick=()=>{
+  const r=trigger.getBoundingClientRect()
+  form.reset();hints()
+  popup.style.left=Math.max(6,Math.min(r.left,innerWidth-508))+'px'
+  popup.style.top=Math.max(4,Math.min(r.bottom+5,innerHeight-302))+'px'
+  popup.showModal()
+ }
+ popup.querySelector('[title="Закрыть"]').onclick=()=>popup.close()
+ popup.onclick=e=>{if(e.target===popup&&!popup.matches(':hover'))popup.close()}
+ popup.onkeydown=e=>e.stopPropagation()
+
+ const desc=fields.description
+ form.querySelectorAll('.formats button').forEach((btn,i)=>btn.onclick=()=>{
+   desc.value=['• ','1. ','|   |   |\n|   |   |','    |    ','+ '][i]
+   reset.disabled=false
+   desc.focus()
+ })
+ const hints=()=>form.querySelectorAll('select').forEach(el=>el.title=el.selectedOptions[0].text)
+ form.oninput=()=>{reset.disabled=false;hints()}
+
+ form.onreset=()=>{queueMicrotask(hints);reset.disabled=true;box.style.backgroundImage='';fields.caption.style.cssText=''}
+ for(const b of form.querySelectorAll('[data-upload]')){
+  const file=fields[b.dataset.upload]
+  b.onclick=()=>file.click()
+  file.onchange=()=>{
+   if(!file.files.length)return
+   const img='url('+URL.createObjectURL(file.files[0])+')'
+   if(file===fields.cover)box.style.backgroundImage=img
+   else fields.caption.style.cssText='padding-left:70px;background-image:'+img+';background-size:48px 48px;background-position:10px center;background-repeat:no-repeat'
+  }
+ }
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const b=document.createElement('button'),id=-1-tree.querySelectorAll('.userDir').length
+  dirs[0][id]=b.textContent=fields.caption.value.trim()
+  b.className='userDir'
+  b.title=fields.description.value.trim()||b.textContent
+  b.dataset.dir=id
+  const layout=+fields.layout.value,sorting=+fields.sorting.value
+  b.onclick=()=>{folder=id;filter=0;mode=layout;order=sorting;reverse=false;paintCards();list.scrollTop=0}
+  tree.querySelector('.source').before(b)
+  popup.close()
+  b.click()
+ }
+})()
+</script>
