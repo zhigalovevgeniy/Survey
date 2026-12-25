@@ -289,8 +289,8 @@ main #list{inset:85px 60px 0 251px;display:grid;grid-template-columns:repeat(aut
 .by{color:#8991a9;font:12px/16px Arial;margin:6px 9px 0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .meta{display:flex;align-items:center;margin:5px 9px 9px;font:12px/16px Arial;gap:3px}
 
-.survey.surveyTile{background:transparent;box-shadow:none;outline:none;overflow:visible}
-.surveyTile>.cover{border-radius:8px;box-shadow:0 0 8px #0000000f}
+.survey.surveyTile,.survey.surveyTile:hover{height:auto;background:transparent;box-shadow:none;outline:none;overflow:visible}
+.surveyTile>.cover{width:100%;aspect-ratio:1;flex:none;border-radius:8px;box-shadow:0 0 8px #0000000f}
 .surveyTile:hover>.cover{box-shadow:0 2px 9px #0002}
 .surveyTile>.cover:after{display:none}
 .surveyTile>h3{margin:6px 8px 0}
@@ -563,7 +563,7 @@ if(location.search.includes('elements')||location.pathname.endsWith('elements.ht
  add('Меню сортировки',menuSample(true),'Исходный порядок, название или дата создания. Повторный выбор названия или даты меняет направление. Закрытие крестиком, клавишей Esc или кликом за пределами меню.')
  add('Меню вида',menuSample(false),'Плитка или список. Точка отмечает выбранный режим. Меню закрывается крестиком, клавишей Esc или кликом за его пределами.')
  for(const [i,title,desc] of [[2,'Черновик','Серый круг с карандашом. Счётчики скрыты.'],[1,'Запущен','Синий круг со стрелками. Внизу показаны просмотры и ответы.'],[0,'Завершён','Зелёный круг с галочкой. Показаны итоговые счётчики.']]){
- add('Плитка · '+title,makeCard(i),desc+' Минимальная ширина 200 px, высота 279 px. При наведении тень усиливается.')
+ add('Плитка · '+title,makeCard(i),desc+' Минимальная ширина 200 px. Обложка квадратная. При наведении тень усиливается только под обложкой.')
  }
  add('Список','<div class="lines">'+listHeading+surveyLine(1)+surveyLine(2)+'</div>','Строки высотой 60 px с изображениями 48 × 48 px разделены линиями. Содержимое выровнено по центру по вертикали. При наведении на строку её фон меняется на #EFF0F4. На узком экране статистика скрыта.')
  add('Служебные кнопки',group(...[716,764,812,860].map(y=>shot('frame',1358,y,32,32)),shot('frame',1358,860,32,32,'filter:url(#helpHover)')),'Календарь, телефон, чат и помощь. Справа показано наведение на помощь. Клики отключены.')
