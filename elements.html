@@ -288,7 +288,7 @@ main #list{inset:85px 60px 0 251px;display:grid;grid-template-columns:repeat(aut
 .survey>h3{flex:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .by{color:#8991a9;font:12px/16px Arial;margin:6px 9px 0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .meta{display:flex;align-items:center;margin:5px 9px 9px;font:12px/16px Arial;gap:3px}
-.survey>.meta{margin-bottom:0}.survey>.by{display:flex;align-items:center;gap:5px;margin-bottom:9px}.by span{overflow:hidden;text-overflow:ellipsis}.by time{flex:none;margin-left:auto;color:#ccc;font-size:13px}
+.survey>.meta{margin:9px 9px 0}.survey>.meta+h3{margin-top:5px}.survey>.by{display:flex;align-items:center;gap:5px;margin-bottom:9px}.by span{overflow:hidden;text-overflow:ellipsis}.by time{flex:none;margin-left:auto;color:#ccc;font-size:13px}
 .meta i,.state,.star{display:block;background:var(--cards) no-repeat}
 .meta i{width:16px;height:14px;background-position:-19px -261px}
 .meta i:nth-child(2){margin-left:4px;background-position:-64px -261px}
@@ -348,7 +348,7 @@ function makeCard(i){
  const average='E5E5E8 7B675A B1CAD6 7A7C79 787058 7B654F 6E5E56 816948 6A706E 7F7572 836D4C 887D7A 7B6E57 7C695E 84806B 7E6350 8F7E78 384A74 8C7D6E 6B7250 6A3D28 8C7B6E 5192AA A07650'.split(' ')[pic]
  const [name,status,author,views,replies,date]=surveysData[i],label=['Черновик','Запущен','Завершён'][status]
  const pos=pic>=8?[pic%4,Math.floor((pic-8)/4)].map(n=>(1+32.66667*n)+"%").join(" "):['1% 1%','99% 1%','1% 99%','99% 99%'][pic-4]
- return '<div class="survey"><div class="cover '+(pic>=8?'extraPhoto':pic>=4?'new':'')+'" style="--wash:#'+average+'cc;--pic:var(--photo'+Math.min(pic,4)+');--pos:'+pos+'">'+starControl(i)+'<span class="state" title="'+label+'" role="img" aria-label="'+label+'" style="--sx:-'+[790.5,515,239.5][status]+'px"></span><button class="cardMore" data-index="'+i+'" aria-label="Действия · '+esc(name)+'" aria-expanded="false"></button></div><h3>'+name+'</h3>'+(status?'<div class="meta"><i></i>'+views+'<i></i>'+replies+'</div>':'')+'<div class="by"><span>'+esc(author)+'</span><time>'+date+' ноя</time></div></div>'
+ return '<div class="survey"><div class="cover '+(pic>=8?'extraPhoto':pic>=4?'new':'')+'" style="--wash:#'+average+'cc;--pic:var(--photo'+Math.min(pic,4)+');--pos:'+pos+'">'+starControl(i)+'<span class="state" title="'+label+'" role="img" aria-label="'+label+'" style="--sx:-'+[790.5,515,239.5][status]+'px"></span><button class="cardMore" data-index="'+i+'" aria-label="Действия · '+esc(name)+'" aria-expanded="false"></button></div>'+(status?'<div class="meta"><i></i>'+views+'<i></i>'+replies+'</div>':'')+'<h3>'+name+'</h3><div class="by"><span>'+esc(author)+'</span><time>'+date+' ноя</time></div></div>'
 }
 function updateStatuses(){
  Array.from(statusBar.children).forEach((b,i)=>{
@@ -1002,11 +1002,11 @@ if(more&&!document.body.classList.contains('catalog')){
 #bulkBar .dest button:hover{background:#eff0f4}
 #bulkBar:not([hidden])~#list{top:129px}
 @media(max-width:1000px){#bulkBar{top:116px}#bulkBar:not([hidden])~#list{top:167px}}
-input.bulkBox{appearance:none;width:12px;height:12px;flex:none;margin:0;border:1px solid #cdd3dc;border-radius:4px;background:white;cursor:pointer;pointer-events:auto;padding:0}
+input.bulkBox{box-sizing:border-box;appearance:none;width:12px;height:12px;flex:none;margin:0;border:1px solid #cdd3dc;border-radius:4px;background:white;cursor:pointer;pointer-events:auto;padding:0}
 input.bulkBox:checked{background:white url(data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiB2aWV3Qm94PSIwIDAgMTIgMTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJfY2hlY2tib3giPgo8cmVjdCB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSI0IiBmaWxsPSJ3aGl0ZSIvPgo8ZyBpZD0iUmVjdGFuZ2xlIDcwMSI+CjwvZz4KPHBhdGggaWQ9IlN1YnRyYWN0IiBkPSJNOCAwLjVDOCAwLjIyMzg1OCA3Ljc3NjE0IDAgNy41IDBINEMxLjc5MDg2IDAgMCAxLjc5MDg2IDAgNFY4QzAgMTAuMjA5MSAxLjc5MDg2IDEyIDQgMTJIOEMxMC4yMDkxIDEyIDEyIDEwLjIwOTEgMTIgOFY3LjVDMTIgNy4yMjM4NiAxMS43NzYxIDcgMTEuNSA3QzExLjIyMzkgNyAxMSA3LjIyMzg2IDExIDcuNVY4QzExIDkuNjU2ODUgOS42NTY4NSAxMSA4IDExSDRDMi4zNDMxNSAxMSAxIDkuNjU2ODUgMSA4VjRDMSAyLjM0MzE1IDIuMzQzMTUgMSA0IDFINy41QzcuNzc2MTQgMSA4IDAuNzc2MTQyIDggMC41WiIgZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGZpbGw9IiNEMkQ2REEiLz4KPHBhdGggaWQ9IlIgKFN0cm9rZSkiIGQ9Ik0xMS43NjA5IDEuMTY5ODVDMTIuMDU0OSAxLjQxNjU3IDEyLjA4MTQgMS44NDE1OSAxMS44MjAxIDIuMTE5MTVMNi40MzY1MiA4Ljc3NDMxQzYuMjk3MDYgOC45MjI0MiA2LjA5NTQ5IDkuMDA0OTEgNS44ODU2NCA4Ljk5OTc3QzUuNjc1NzkgOC45OTQ2MyA1LjQ3OTAzIDguOTAyMzcgNS4zNDc4OSA4Ljc0NzY0TDMuMTU2MTIgNi4xNjE0NEMyLjkxMDM2IDUuODcxNDUgMi45NjAxNyA1LjQ0ODMxIDMuMjY3MzcgNS4yMTYzMkMzLjU3NDU2IDQuOTg0MzMgNC4wMjI4MyA1LjAzMTM0IDQuMjY4NTggNS4zMjEzM0w1LjkzMjc5IDcuMjg1MDNMMTAuNzU1MyAxLjIyNTY5QzExLjAxNjYgMC45NDgxMzMgMTEuNDY2OSAwLjkyMzEzMiAxMS43NjA5IDEuMTY5ODVaIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZmlsbD0iI0NDM0QwMCIvPgo8L2c+Cjwvc3ZnPgo=) center/contain no-repeat;border:0}
 input.bulkBox:indeterminate{background:white radial-gradient(circle,#e45a00 3px,transparent 3.5px)}
 #list .bulkBox{position:absolute;left:4px;top:24px;z-index:2}
-#list .cover .bulkBox{top:15px;left:12px}
+#list .cover input.bulkBox,#bulkBar input.bulkBox{width:12px;height:12px;min-width:12px;min-height:12px;transform:none}#list .cover .bulkBox{top:15px;left:12px}
 #list.selecting .cover .favStar{left:28px}
 #list.selecting .surveyLine{padding-left:21px}
 #list.selecting :is(.survey,.surveyLine:not(.columnNames)){cursor:pointer}
