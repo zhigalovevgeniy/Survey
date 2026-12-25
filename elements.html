@@ -284,10 +284,11 @@ main #list{inset:85px 60px 0 251px;display:grid;grid-template-columns:repeat(aut
 .cover{position:relative;flex:auto;background:var(--pic) center/cover no-repeat;min-height:0}
 .cover.new{background-size:204% auto;background-position:var(--pos)}
 .survey h3{font:600 15px/18px Arial;letter-spacing:-.22px;margin:9px 9px 0}
-#list:not(.lines) .survey>h3{flex:0 0 36px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+#list.templates .survey>h3{flex:0 0 36px}
+.survey>h3{flex:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .by{color:#8991a9;font:12px/16px Arial;margin:6px 9px 0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .meta{display:flex;align-items:center;margin:5px 9px 9px;font:12px/16px Arial;gap:3px}
-.meta time{margin-left:auto;color:#ccc;font-size:13px}
+.survey>.meta{margin-bottom:0}.survey>.by{display:flex;align-items:center;gap:5px;margin-bottom:9px}.by span{overflow:hidden;text-overflow:ellipsis}.by time{flex:none;margin-left:auto;color:#ccc;font-size:13px}
 .meta i,.state,.star{display:block;background:var(--cards) no-repeat}
 .meta i{width:16px;height:14px;background-position:-19px -261px}
 .meta i:nth-child(2){margin-left:4px;background-position:-64px -261px}
@@ -347,7 +348,7 @@ function makeCard(i){
  const average='E5E5E8 7B675A B1CAD6 7A7C79 787058 7B654F 6E5E56 816948 6A706E 7F7572 836D4C 887D7A 7B6E57 7C695E 84806B 7E6350 8F7E78 384A74 8C7D6E 6B7250 6A3D28 8C7B6E 5192AA A07650'.split(' ')[pic]
  const [name,status,author,views,replies,date]=surveysData[i],label=['Черновик','Запущен','Завершён'][status]
  const pos=pic>=8?[pic%4,Math.floor((pic-8)/4)].map(n=>(1+32.66667*n)+"%").join(" "):['1% 1%','99% 1%','1% 99%','99% 99%'][pic-4]
- return '<div class="survey"><div class="cover '+(pic>=8?'extraPhoto':pic>=4?'new':'')+'" style="--wash:#'+average+'cc;--pic:var(--photo'+Math.min(pic,4)+');--pos:'+pos+'">'+starControl(i)+'<span class="state" title="'+label+'" role="img" aria-label="'+label+'" style="--sx:-'+[790.5,515,239.5][status]+'px"></span><button class="cardMore" data-index="'+i+'" aria-label="Действия · '+esc(name)+'" aria-expanded="false"></button></div><h3>'+name+'</h3><div class="by">'+author+'</div><div class="meta">'+(status?'<i></i>'+views+'<i></i>'+replies:'')+'<time>'+date+' ноя</time></div></div>'
+ return '<div class="survey"><div class="cover '+(pic>=8?'extraPhoto':pic>=4?'new':'')+'" style="--wash:#'+average+'cc;--pic:var(--photo'+Math.min(pic,4)+');--pos:'+pos+'">'+starControl(i)+'<span class="state" title="'+label+'" role="img" aria-label="'+label+'" style="--sx:-'+[790.5,515,239.5][status]+'px"></span><button class="cardMore" data-index="'+i+'" aria-label="Действия · '+esc(name)+'" aria-expanded="false"></button></div><h3>'+name+'</h3>'+(status?'<div class="meta"><i></i>'+views+'<i></i>'+replies+'</div>':'')+'<div class="by"><span>'+esc(author)+'</span><time>'+date+' ноя</time></div></div>'
 }
 function updateStatuses(){
  Array.from(statusBar.children).forEach((b,i)=>{
